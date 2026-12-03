@@ -2,6 +2,10 @@
 
 Automatically resize pictures inserted into Microsoft Word table cells while preserving their original aspect ratio. This VBA solution calculates the available cell space and applies a 2-pixel margin to prevent image distortion.
 
+<p align="center">
+  <img src="images/microsoft-word-automatic-image-size.png" alt="Microsoft Word Automated Image Resizing">
+</p>
+
 ## Repository Contents
 
 | File                 | Description                                                                              |
