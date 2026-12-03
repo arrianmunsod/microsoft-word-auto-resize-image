@@ -1,14 +1,6 @@
-# Microsoft Word – Automated Image Resizing Based on Table Cell Dimensions
+# Microsoft Word – Automatic Image Resizing in Tables
 
-### Automatically resize inserted pictures inside Microsoft Word table cells while maintaining their original aspect ratio.
-
-## Overview
-
-This VBA project provides an automated way to resize inline pictures inside Microsoft Word tables.
-
-The resizing procedure calculates the available space within the containing table cell, applies a 2-pixel margin, and adjusts the picture dimensions without distorting its original aspect ratio.
-
-The implementation uses Microsoft Word's built-in **Normal.dotm** global template, allowing the functionality to be available across multiple Word documents without embedding macros in individual files.
+Automatically resize pictures inserted into Microsoft Word table cells while preserving their original aspect ratio. This VBA solution calculates the available cell space and applies a 2-pixel margin to prevent image distortion.
 
 ## Repository Contents
 
