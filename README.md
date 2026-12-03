@@ -1,6 +1,6 @@
 # Microsoft Word – Automated Image Resizing Based on Table Cell Dimensions
 
-Automatically resize selected pictures inside Microsoft Word table cells while maintaining their original aspect ratio.
+Automatically resize inserted pictures inside Microsoft Word table cells while maintaining their original aspect ratio.
 
 ## Overview
 
