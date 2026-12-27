@@ -3,25 +3,29 @@
 Automatically resize pictures inserted into Microsoft Word table cells while preserving their original aspect ratio. This VBA solution calculates the available cell space and applies a 2-pixel margin to prevent image distortion.
 
 `Click the thumbnail to watch the demo on YouTube.`
+
 [![Watch the video](https://img.youtube.com/vi/3t_mKBBHwAY/maxresdefault.jpg)](https://www.youtube.com/watch?v=3t_mKBBHwAY)
 
 ## Repository Contents
 
-| File                 | Description                                                                              |
-| -------------------- | ---------------------------------------------------------------------------------------- |
-| `autoresizefile.bas` | VBA standard module containing the image-resizing procedure and initialization routines. |
+| File | Description |
+|---|---|
+| `autoresizefile.bas` | VBA standard module containing the image-resizing procedure, initialization routines, and automatic resizing toggle functionality. |
+| `ThisDocument` | Word event-handling class module responsible for monitoring selection changes and triggering the automatic resizing procedure. |
 
-**Important:** The `.bas` file contains the standard module only. Automatic detection of picture selection requires the corresponding Word application event-handling implementation. Importing the standard module alone does not establish those events.
+**Important:** Both components are required. The standard module handles the resizing operations, while `ThisDocument` handles Word application events. Importing only the `.bas` file will not enable automatic picture detection.
 
 ## Features
 
-- Automatically detects selected inline pictures when the event handler is configured.
+- Automatically detects selected inline pictures when the feature is enabled.
 - Checks whether the selected picture is inside a table.
 - Calculates available space using the containing table cell's dimensions.
 - Maintains the original aspect ratio to prevent image distortion.
 - Applies a 2-pixel margin around pictures.
 - Centers pictures horizontally and vertically inside table cells.
+- Includes an ON/OFF toggle to enable or disable automatic resizing.
 - Works across multiple Word documents on the same computer.
+- Uses the global `Normal.dotm` template, eliminating the need to install the code in individual documents.
 
 ---
 
@@ -34,45 +38,40 @@ Automatically resize pictures inserted into Microsoft Word table cells while pre
 3. In the Project Explorer, locate **Normal**.
 4. Expand **Normal**.
 5. Expand **Modules**.
-6. Open **Module1**.
+6. Open the existing standard module or prepare to import the provided module.
 
 **Important:** This project uses the existing `Normal.dotm` global template. There is no need to create a separate `.dotm` or `.docm` document.
 
-### 2. Import or Insert the VBA Module
-
-There are two ways to add the code.
-
-**Option A – Import the BAS file**
+### 2. Import the VBA Standard Module
 
 1. In the VBA Editor, select the Normal project.
 2. Right-click the project.
 3. Select **Import File**.
 4. Locate and select `autoresizefile.bas`.
 
-**Option B – Copy the source code**
+Word may create a module named `autoresizefile` after importing the file.
 
-1. Open `autoresizefile.bas` using a text editor.
-2. Copy its contents.
-3. Paste the code into a standard module under Normal.
+**Note:** If an existing module already contains an older version of this project, avoid importing duplicate copies of the same procedures.
 
-If importing the file, Word may create a module using the filename `autoresizefile`. You do not need to create another Module1 if the imported module already contains the required procedures.
+### 3. Configure the ThisDocument Event Handler
 
-### 3. Configure the Word Application Event Handler
+The automatic resizing functionality requires an event handler to monitor Word application selection changes.
 
-The standard module contains the resizing procedure, but automatic detection of selected pictures requires an additional event-handling implementation.
+1. In the Project Explorer, locate **Microsoft Word Objects** under Normal.
+2. Double-click **ThisDocument**.
+3. Open the provided `ThisDocument` source code.
+4. Copy its contents.
+5. Paste the code into the Normal template's `ThisDocument` code window.
 
-The event handler must:
+The event handler is responsible for:
 
-- Monitor Word application selection changes.
-- Detect when an inline picture is selected.
-- Call `FitSelectedImageInTableCell` with the current selection.
-- Initialize when Word starts.
+- Initializing the Word application event listener.
+- Monitoring selection changes.
+- Detecting selected inline pictures.
+- Triggering the resizing procedure when an eligible picture is selected.
+- Respecting the ON/OFF toggle state.
 
-The original implementation references:
-
-`ThisDocument.InitializeEvents`
-
-That procedure must exist in the appropriate event-handling class module and be configured to monitor the Word application. The reference alone does not implement the event handler.
+**Important:** `ThisDocument` is a class module, not a standard module. Do not import it as an ordinary `.bas` module. Its code must be placed in the existing `ThisDocument` object under Normal.
 
 ### 4. Save the Normal Template
 
@@ -88,14 +87,24 @@ That procedure must exist in the appropriate event-handling class module and be 
 
 The startup initialization routine should initialize the event handler when Word loads.
 
-### 6. Insert and Select Pictures
+### 6. Enable or Disable Automatic Resizing
+
+Use the toggle button to switch automatic image resizing ON or OFF.
+
+- **ON:** Selecting an eligible inline picture inside a table automatically resizes it to fit the available cell space.
+- **OFF:** Automatic resizing is temporarily disabled. Selecting pictures will no longer trigger the resizing procedure.
+
+The toggle allows you to temporarily disable the functionality without removing the VBA code or changing the installation.
+
+### 7. Insert and Select Pictures
 
 1. Open any Word document.
 2. Navigate to a table.
 3. Insert an inline picture using **Insert → Pictures**.
-4. Select the inserted picture.
+4. Ensure automatic resizing is ON.
+5. Select the inserted picture.
 
-When the event handler is properly configured, the resizing procedure will automatically fit the picture inside its containing table cell.
+The resizing procedure will automatically fit the picture inside its containing table cell.
 
 ---
 
@@ -108,13 +117,17 @@ It then:
 1. Retrieves the selected inline picture.
 2. Identifies its containing table cell.
 3. Retrieves the cell's width and height.
-4. Subtracts the 2-pixel margins from both dimensions.
+4. Subtracts the specified margins from both dimensions.
 5. Calculates the picture's original aspect ratio.
 6. Determines whether width or height is the limiting dimension.
 7. Calculates the appropriate picture dimensions.
 8. Resizes the picture without distortion.
 9. Centers the picture horizontally.
 10. Centers the picture vertically.
+
+The event handler monitors Word's selection changes and calls the resizing procedure when an eligible picture is selected. The toggle controls whether this automatic execution is allowed.
+
+---
 
 ## Notes and Limitations
 
@@ -125,7 +138,8 @@ It then:
 - The script does not crop pictures.
 - A 1.5-point margin is applied on each side (approximately 2 pixels at 96 DPI).
 - The containing table cell's dimensions determine the maximum available picture size.
-- Automatic execution requires the additional event-handling implementation.
+- Automatic execution requires both the standard module and the `ThisDocument` event handler.
+- The toggle only controls automatic execution; it does not remove or uninstall the VBA components.
 
 ## Important: Not Portable
 
@@ -140,7 +154,7 @@ Consequently:
 - Sharing a `.docx` document does not transfer the VBA functionality.
 - Reinstalling Microsoft Office or Windows may require reinstalling the VBA code.
 
-To use the functionality on another computer, install the required VBA components in that computer's Normal.dotm template and configure its event initialization.
+To use the functionality on another computer, install both required VBA components in that computer's Normal.dotm template and configure its event initialization.
 
 ---
 
